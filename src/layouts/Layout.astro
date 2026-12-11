@@ -1,0 +1,83 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0f14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/">
+        index<span class="cursor">_</span>
+      </a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="muted">// {new Date().getFullYear()}</footer>
+  </body>
+</html>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header,
+  footer {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    font-size: var(--size-xs);
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--width);
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .logo {
+    font-size: var(--size-md);
+    font-weight: 700;
+  }
+
+  .logo:hover {
+    text-decoration: none;
+  }
+
+  .cursor {
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
