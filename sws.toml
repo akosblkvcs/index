@@ -1,0 +1,26 @@
+[general]
+root = "/public"
+port = 80
+health = true
+compression = true
+compression-static = true
+cache-control-headers = true
+redirect-trailing-slash = true
+# Off on purpose: the built-in set can send HSTS for every subdomain.
+security-headers = false
+
+# Rules apply in order, later ones win.
+
+# Pages: always check for a newer version.
+[[advanced.headers]]
+source = "**"
+[advanced.headers.headers]
+Cache-Control = "no-cache"
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Hashed assets: the name changes with the content, so cache for a year.
+[[advanced.headers]]
+source = "**/_astro/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
