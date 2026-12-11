@@ -1,0 +1,208 @@
+---
+import { Code } from 'astro:components';
+import Layout from '../layouts/Layout.astro';
+import Specimen from '../components/Specimen.astro';
+import { specimens } from '../styleguide/specimens';
+import tokensCss from '../styles/tokens.css?raw';
+
+const tokens = [...tokensCss.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => ({
+  name,
+  value,
+}));
+const token = (name: string) => tokens.find((t) => t.name === name)!.value;
+const colors = tokens.filter((t) => t.value.startsWith('#'));
+const sizes = tokens.filter((t) => t.name.startsWith('size-'));
+const spaces = tokens.filter((t) => t.name.startsWith('space-'));
+
+const luminance = (hex: string) => {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)!
+    .map((h) => {
+      const c = parseInt(h, 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((high + 0.05) / (low + 0.05)).toFixed(1);
+};
+const px = (rem: string) => `${parseFloat(rem) * 16}px`;
+
+const foundations = [
+  { id: 'colors', title: 'Colors' },
+  { id: 'type', title: 'Typography' },
+  { id: 'space', title: 'Spacing' },
+  { id: 'tokens', title: 'Tokens' },
+];
+---
+
+<Layout title="styleguide" description="Colors, type and components.">
+  <div class="guide">
+    <nav>
+      <p class="muted">// foundations</p>
+      {foundations.map((s) => (
+        <a href={`#${s.id}`}>{s.title.toLowerCase()}</a>
+      ))}
+      <p class="muted">// elements</p>
+      {specimens.map((s) => (
+        <a href={`#${s.id}`}>{s.title.toLowerCase()}</a>
+      ))}
+    </nav>
+
+    <div class="content">
+      <h1>Styleguide</h1>
+
+      <section id="colors">
+        <h2>Colors</h2>
+        <p class="muted">Contrast is measured against --bg.</p>
+        <div class="swatches">
+          {colors.map((c) => (
+            <div>
+              <div class="chip" style={`background: var(--${c.name})`} />
+              <code>--{c.name}</code>
+              <p class="muted">
+                {c.value} · {contrast(c.value, token('bg'))}:1
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="type">
+        <h2>Typography</h2>
+        <p class="muted">{token('font')}</p>
+        {sizes.map((s) => (
+          <div class="scale">
+            <code class="muted">
+              --{s.name} {px(s.value)}
+            </code>
+            <span style={`font-size: var(--${s.name})`}>The quick brown fox</span>
+          </div>
+        ))}
+      </section>
+
+      <section id="space">
+        <h2>Spacing</h2>
+        {spaces.map((s) => (
+          <div class="scale">
+            <code class="muted">
+              --{s.name} {px(s.value)}
+            </code>
+            <span class="bar" style={`width: var(--${s.name})`} />
+          </div>
+        ))}
+      </section>
+
+      <section id="tokens">
+        <h2>Tokens</h2>
+        <p class="muted">src/styles/tokens.css</p>
+        <Code code={tokensCss} lang="css" theme="css-variables" />
+      </section>
+
+      {specimens.map((s) => (
+        <section id={s.id}>
+          <h2>{s.title}</h2>
+          <Specimen html={s.html} row={s.row} />
+        </section>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .guide {
+    --astro-code-foreground: var(--text);
+    --astro-code-background: var(--panel);
+    --astro-code-token-comment: var(--muted);
+    --astro-code-token-constant: var(--accent);
+    --astro-code-token-keyword: var(--accent);
+    --astro-code-token-function: var(--accent);
+    --astro-code-token-link: var(--accent);
+    --astro-code-token-parameter: var(--text);
+    --astro-code-token-punctuation: var(--muted);
+    --astro-code-token-string: var(--muted);
+    --astro-code-token-string-expression: var(--muted);
+
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  nav {
+    position: sticky;
+    top: var(--space-4);
+    align-self: start;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  nav p:not(:first-child) {
+    margin-top: var(--space-3);
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .content :global(pre) {
+    margin: 0;
+    padding: var(--space-3);
+    font-size: var(--size-xs);
+    overflow-x: auto;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .chip {
+    height: var(--space-5);
+    margin-bottom: var(--space-2);
+    border: 1px solid var(--border);
+  }
+
+  .scale {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .bar {
+    height: var(--space-2);
+    background: var(--accent);
+  }
+
+  @media (max-width: 48rem) {
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    nav {
+      position: static;
+      grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    }
+
+    nav p {
+      grid-column: 1 / -1;
+    }
+
+    .scale {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  html: string;
+  row?: boolean;
+}
+
+const { html, row = false } = Astro.props;
+---
+
+<div class="specimen">
+  <div class:list={['preview', { row }]} set:html={html} />
+  <Code code={html} lang="html" theme="css-variables" />
+</div>
+
+<style>
+  .specimen {
+    border: 1px solid var(--border);
+  }
+
+  .preview {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .specimen :global(pre) {
+    border-top: 1px solid var(--border);
+  }
+</style>

@@ -1,0 +1,26 @@
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+}
+
+.panel-title {
+  font-size: var(--size-sm);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.tag {
+  border: 1px solid var(--border);
+  padding: 0 var(--space-1);
+  font-size: var(--size-xs);
+  color: var(--muted);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
