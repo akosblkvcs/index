@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   check:
-    name: Format
+    name: Check
     runs-on: ubuntu-latest
     permissions:
       contents: read
