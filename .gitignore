@@ -1,12 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
 # Environment
 .env
 .env.*
 !.env.example
 
 # Node
-.astro/
-dist/
 node_modules/
+dist/
+.astro/
 
-# Logs
+# Runtime
 logs/
