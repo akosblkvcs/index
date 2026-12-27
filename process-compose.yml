@@ -10,7 +10,7 @@ log_configuration:
 
 processes:
   web:
-    command: npm ci && npx astro dev
+    command: make run
     log_location: ./logs/web.log
     availability:
       exit_on_end: true

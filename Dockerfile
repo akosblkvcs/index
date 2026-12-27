@@ -1,24 +1,16 @@
-# Builder stage
-FROM node:26-alpine AS builder
-
+# Build
+FROM node:26-alpine AS build
 WORKDIR /app
-
 ENV ASTRO_TELEMETRY_DISABLED=1
-
-COPY package.json package-lock.json ./
-
-RUN npm ci --omit=dev
-
+COPY package.json pnpm-lock.yaml ./
+RUN npm install --global "$(node --print 'require("./package.json").packageManager')"
+RUN pnpm install --frozen-lockfile --prod
 COPY . .
+RUN pnpm exec astro build
 
-RUN npx astro build
-
-# Production stage
-FROM joseluisq/static-web-server:2-alpine AS production
-
+# Run
+FROM joseluisq/static-web-server:2-alpine
 ENV SERVER_CONFIG_FILE=/etc/sws.toml
-
 COPY sws.toml /etc/sws.toml
-COPY --from=builder /app/dist /public
-
+COPY --from=build /app/dist /public
 EXPOSE 80
