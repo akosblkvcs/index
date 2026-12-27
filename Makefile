@@ -1,27 +1,28 @@
-.PHONY: help install fmt check dev run image
+.PHONY: check lint fmt install dev run image
 
-.DEFAULT_GOAL := help
+# Everything CI checks
+check: lint
 
-help:
-	@grep -hE '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) \
-	  | sed -e 's/:[^#]*## /|/' \
-	  | awk -F'|' '{printf "  %-10s %s\n", $$1, $$2}'
+# Formatting
+lint:
+	pnpm exec prettier --check .
 
-install:
-	npm ci
-
+# Format
 fmt:
-	npx prettier --write .
+	pnpm exec prettier --write .
 
-check:
-	npx prettier --check .
+# Install the locked dependencies
+install:
+	pnpm install --frozen-lockfile
 
-dev:
+# The whole dev stack, through process-compose
+dev: install
 	process-compose up
 
+# The site alone
 run:
-	npx astro dev
+	pnpm exec astro dev
 
+# Build the production image
 image:
-	docker build -t index .
-	docker run --rm -p 8088:80 index
+	docker build --tag index:local .
