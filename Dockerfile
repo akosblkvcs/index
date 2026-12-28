@@ -10,6 +10,9 @@ RUN pnpm exec astro build
 
 # Run
 FROM joseluisq/static-web-server:2-alpine
+USER root
+RUN apk upgrade --no-cache
+USER sws
 ENV SERVER_CONFIG_FILE=/etc/sws.toml
 COPY sws.toml /etc/sws.toml
 COPY --from=build /app/dist /public
