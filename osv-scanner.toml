@@ -1,0 +1,13 @@
+[[PackageOverrides]]
+name = "css-what"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-31
+reason = "Build-time svgo only; no fixed version allowed by svgo 4.1.0"
+
+[[PackageOverrides]]
+name = "domutils"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-31
+reason = "Build-time svgo only; no fixed version allowed by svgo 4.1.0"
