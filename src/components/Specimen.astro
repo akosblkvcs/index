@@ -3,7 +3,7 @@ import { Code } from 'astro:components';
 
 interface Props {
   html: string;
-  row?: boolean;
+  row?: boolean | undefined;
 }
 
 const { html, row = false } = Astro.props;

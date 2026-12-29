@@ -1,15 +1,21 @@
-.PHONY: check lint fmt install dev run image
+.PHONY: check lint types fmt install dev run image
 
 # Everything CI checks
-check: lint
+check: lint types
 
-# Formatting
+# Formatting and lint rules
 lint:
 	pnpm exec prettier --check .
+	pnpm exec eslint .
 
-# Format
+# Types, strict
+types:
+	pnpm exec astro check
+
+# Format, and fix what lints
 fmt:
 	pnpm exec prettier --write .
+	pnpm exec eslint --fix .
 
 # Install the locked dependencies
 install:
