@@ -1,12 +1,15 @@
 [general]
 root = "/public"
 
-# Pages: browsers check for a newer version on every visit.
 [[advanced.headers]]
 source = "**"
-headers = { Cache-Control = "no-cache" }
+[advanced.headers.headers]
+Cache-Control = "no-cache"
+Strict-Transport-Security = "max-age=31536000"
+X-Content-Type-Options = "nosniff"
+Content-Security-Policy = "frame-ancestors 'none'"
+Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Hashed assets: the name changes with the content, so they never expire.
 [[advanced.headers]]
 source = "**/_astro/**"
 headers = { Cache-Control = "public, max-age=31536000, immutable" }
